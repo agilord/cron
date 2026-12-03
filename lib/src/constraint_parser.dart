@@ -43,8 +43,10 @@ List<int>? parseConstraint(dynamic constraint) {
         final lower = int.tryParse(ranges.first) ?? -1;
         final higher = int.tryParse(ranges.last) ?? -1;
         if (lower <= higher) {
-          return List.generate(
-              (higher - lower + 1) ~/ interval, (i) => i * interval + lower);
+          // Ceiling division, so that an upper bound that falls on a step
+          // (e.g. `0-10/5` -> 10) is included.
+          return List.generate((higher - lower) ~/ interval + 1,
+              (i) => i * interval + lower);
         }
       }
     }

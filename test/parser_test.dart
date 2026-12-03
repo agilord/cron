@@ -17,6 +17,14 @@ void main() {
       expect(parseConstraint('1-12/2'), [1, 3, 5, 7, 9, 11]);
     });
 
+    test('range with step includes the upper bound when it falls on a step',
+        () {
+      expect(parseConstraint('0-10/5'), [0, 5, 10]);
+      expect(parseConstraint('1-10/3'), [1, 4, 7, 10]);
+      expect(parseConstraint('1-3/2'), [1, 3]);
+      expect(parseConstraint('5-5/2'), [5]);
+    });
+
     test('parse unsupported format', () {
       expect(
         () => parseConstraint('unsupported_format'),
