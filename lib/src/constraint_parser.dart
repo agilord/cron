@@ -45,8 +45,8 @@ List<int>? parseConstraint(dynamic constraint) {
         if (lower <= higher) {
           // Number of whole steps that fit in the range, plus the lower bound itself
           // (e.g. `0-10/5` -> 10) is included.
-          return List.generate((higher - lower) ~/ interval + 1,
-              (i) => i * interval + lower);
+          return List.generate(
+              (higher - lower) ~/ interval + 1, (i) => i * interval + lower);
         }
       }
     }
