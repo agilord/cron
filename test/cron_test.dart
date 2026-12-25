@@ -43,6 +43,51 @@ void main() {
     }, initialTime: DateTime(2000, 1, 1, 0, 0, 0, 0, 0));
   });
 
+  group('Schedule with only some of the fields', () {
+    int countRuns(Schedule schedule, Duration duration) {
+      var count = 0;
+      fakeAsync((async) {
+        Cron().schedule(schedule, () => count++);
+        async.elapse(duration);
+      }, initialTime: DateTime(2000, 1, 1, 6, 30));
+      return count;
+    }
+
+    test('runs every day', () {
+      expect(countRuns(Schedule(hours: 8, minutes: 0), Duration(days: 3)), 3);
+    });
+
+    test('runs every hour', () {
+      expect(countRuns(Schedule(minutes: 0), Duration(hours: 5)), 5);
+      expect(countRuns(Schedule(minutes: 15), Duration(hours: 5)), 5);
+    });
+
+    test('runs every minute', () {
+      expect(countRuns(Schedule(), Duration(minutes: 5)), 5);
+      expect(countRuns(Schedule(seconds: 20), Duration(minutes: 5)), 5);
+    });
+  });
+
+  test('Run once a minute when another schedule has seconds', () {
+    fakeAsync((async) {
+      final cron = Cron();
+
+      var parsed = 0;
+      var created = 0;
+      var seconds = 0;
+
+      cron.schedule(Schedule.parse('*/20 * * * * *'), () => seconds++);
+      cron.schedule(Schedule.parse('*/2 * * * *'), () => parsed++);
+      cron.schedule(Schedule(minutes: '*/2'), () => created++);
+
+      async.elapse(Duration(minutes: 10));
+
+      expect(parsed, 5);
+      expect(created, 5);
+      expect(seconds, 30);
+    }, initialTime: DateTime(2000, 1, 1, 0, 1));
+  });
+
   test('when a Schedule is running, then the "running" value should be [true]',
       () {
     fakeAsync((async) {
