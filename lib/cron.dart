@@ -219,23 +219,20 @@ class _ScheduledTask implements ScheduledTask {
   @override
   bool get isRunning => _running != null;
 
-  /// The datetime a Task last run.
-  DateTime lastTime = DateTime(0, 0, 0, 0, 0, 0, 0);
+  /// The minute a Task last run, or the second if the [schedule] has seconds.
+  DateTime? lastTime;
 
   _ScheduledTask(this.schedule, this._task);
 
   void tick(DateTime now) {
     if (_closed) return;
     if (!schedule.shouldRunAt(now)) return;
-    if ((schedule.seconds == null || lastTime.second == now.second) &&
-        (schedule.minutes == null || lastTime.minute == now.minute) &&
-        (schedule.hours == null || lastTime.hour == now.hour) &&
-        (schedule.days == null || lastTime.day == now.day) &&
-        (schedule.months == null || lastTime.month == now.month) &&
-        (schedule.weekdays == null || lastTime.weekday == now.weekday)) {
-      return;
-    }
-    lastTime = now;
+    // Another schedule can make the timer tick every second, but a schedule
+    // without seconds should only run once a minute.
+    final time = DateTime.utc(now.year, now.month, now.day, now.hour,
+        now.minute, schedule.seconds == null ? 0 : now.second);
+    if (time == lastTime) return;
+    lastTime = time;
     _run();
   }
 
