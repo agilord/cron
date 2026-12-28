@@ -171,6 +171,12 @@ class _Cron implements Cron {
   ScheduledTask schedule(Schedule schedule, Task task) {
     if (_closed) throw Exception('Closed.');
     final st = _ScheduledTask(schedule, task);
+    if (schedule._hasSeconds &&
+        !_schedules.any((t) => t.schedule._hasSeconds)) {
+      // a pending timer waits for the next minute, which is too late.
+      _timer?.cancel();
+      _timer = null;
+    }
     _schedules.add(st);
     _scheduleNextTick();
     return st;
